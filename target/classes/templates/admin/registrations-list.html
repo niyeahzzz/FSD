@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::content})}">
+<head>
+    <title>Event Registrations | Admin Portal</title>
+</head>
+<body>
+<div th:fragment="content">
+    <div class="container my-5">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <a th:href="@{/admin/events}" class="btn btn-sm btn-outline-secondary rounded-pill mb-2">
+                    <i class="bi bi-arrow-left me-1"></i>Back to Events
+                </a>
+                <h2 class="fw-bold mb-1">Attendee Registrations</h2>
+                <h5 class="text-primary fw-semibold" th:text="${event.title}">Event Title</h5>
+            </div>
+            <div class="d-flex gap-2">
+                <a th:href="@{/admin/events/{id}/registrations/export(id=${event.id})}" class="btn btn-success rounded-pill px-3 shadow-sm">
+                    <i class="bi bi-file-earmark-spreadsheet me-1"></i>Export CSV
+                </a>
+            </div>
+        </div>
+
+        <!-- Registration Stats Summary -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <div class="stat-card p-3">
+                    <small class="text-muted">Total Registered</small>
+                    <h3 class="fw-bold mb-0 text-primary" th:text="${event.registeredCount}">0</h3>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card p-3">
+                    <small class="text-muted">Max Capacity</small>
+                    <h3 class="fw-bold mb-0 text-dark" th:text="${event.maxCapacity}">0</h3>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card p-3">
+                    <small class="text-muted">Available Seats</small>
+                    <h3 class="fw-bold mb-0 text-success" th:text="${event.availableSeats}">0</h3>
+                </div>
+            </div>
+        </div>
+
+        <!-- Attendees Table -->
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-4">Ticket Code</th>
+                            <th>Student Name</th>
+                            <th>Email</th>
+                            <th>Roll Number</th>
+                            <th>Department</th>
+                            <th>Year</th>
+                            <th>Attendance</th>
+                            <th class="text-end pe-4">Status Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="reg : ${registrations}">
+                            <td class="ps-4 font-monospace fw-bold text-primary" th:text="${reg.ticketCode}">SCE-A1B2C3D4</td>
+                            <td class="fw-semibold" th:text="${reg.studentName}">Rahul Sharma</td>
+                            <td class="small" th:text="${reg.studentEmail}">rahul@campus.edu</td>
+                            <td class="small font-monospace" th:text="${reg.studentRollNumber}">CS2023001</td>
+                            <td class="small" th:text="${reg.studentDepartment}">Computer Science</td>
+                            <td class="small" th:text="${reg.studentYear}">3rd Year</td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${reg.attendanceStatus.name() == 'ATTENDED'} ? 'bg-success' : (${reg.attendanceStatus.name() == 'REGISTERED'} ? 'bg-primary' : 'bg-secondary')"
+                                      th:text="${reg.attendanceStatus.displayName}">Registered</span>
+                            </td>
+                            <td class="text-end pe-4">
+                                <form th:action="@{/admin/registrations/{id}/status(id=${reg.id})}" method="post" class="d-inline">
+                                    <input type="hidden" name="eventId" th:value="${event.id}">
+                                    <select name="status" class="form-select form-select-sm d-inline-block w-auto" onchange="this.form.submit()">
+                                        <option th:each="s : ${statuses}"
+                                                th:value="${s}"
+                                                th:text="${s.displayName}"
+                                                th:selected="${reg.attendanceStatus == s}">Registered</option>
+                                    </select>
+                                </form>
+                            </td>
+                        </tr>
+                        <tr th:if="${registrations == null or registrations.isEmpty()}">
+                            <td colspan="8" class="text-center py-5 text-muted">
+                                <i class="bi bi-people fs-1 mb-2 d-block"></i>
+                                No student registrations recorded for this event yet.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

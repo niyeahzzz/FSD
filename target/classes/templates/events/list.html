@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::content})}">
+<head>
+    <title>Campus Events Catalog | Smart Campus Event Hub</title>
+</head>
+<body>
+<div th:fragment="content">
+    <div class="container my-5">
+        <div class="mb-4">
+            <h2 class="fw-bold">Campus Events Catalog</h2>
+            <p class="text-muted">Explore upcoming seminars, technical workshops, hackathons, and guest lectures</p>
+        </div>
+
+        <div class="card border-0 shadow-sm rounded-4 mb-4">
+            <div class="card-body p-4">
+                <form th:action="@{/events}" method="get" class="row g-3 align-items-end">
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold">Search Keywords</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-search"></i></span>
+                            <input type="text" name="keyword" th:value="${keyword}" class="form-control" placeholder="Title, speaker, venue...">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold">Department</label>
+                        <select name="department" class="form-select">
+                            <option value="">All Departments</option>
+                            <option value="Computer Science & Engineering" th:selected="${selectedDept == 'Computer Science & Engineering'}">Computer Science & Engineering</option>
+                            <option value="Information Technology" th:selected="${selectedDept == 'Information Technology'}">Information Technology</option>
+                            <option value="Electronics & Communication" th:selected="${selectedDept == 'Electronics & Communication'}">Electronics & Communication</option>
+                            <option value="Cyber Security Department" th:selected="${selectedDept == 'Cyber Security Department'}">Cyber Security Department</option>
+                            <option value="Mechanical Engineering" th:selected="${selectedDept == 'Mechanical Engineering'}">Mechanical Engineering</option>
+                            <option value="Business Administration" th:selected="${selectedDept == 'Business Administration'}">Business Administration</option>
+                            <option value="Student Affairs & Cultural Board" th:selected="${selectedDept == 'Student Affairs & Cultural Board'}">Student Affairs & Cultural Board</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small fw-semibold">Event Type</label>
+                        <select name="type" class="form-select">
+                            <option value="">All Types</option>
+                            <option th:each="t : ${eventTypes}" th:value="${t}" th:text="${t.displayName}" th:selected="${selectedType == t}">Workshop</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small fw-semibold">From Date</label>
+                        <input type="date" name="fromDate" th:value="${fromDate}" class="form-control">
+                    </div>
+                    <div class="col-md-2 d-flex gap-2">
+                        <button type="submit" class="btn btn-primary w-100 rounded-pill">
+                            <i class="bi bi-funnel-fill me-1"></i>Filter
+                        </button>
+                        <a th:href="@{/events}" class="btn btn-outline-secondary rounded-pill" title="Reset Filters">
+                            <i class="bi bi-arrow-counterclockwise"></i>
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="row g-4" th:if="${events != null and !events.isEmpty()}">
+            <div class="col-md-6 col-lg-4" th:each="event : ${events}">
+                <div class="event-card">
+                    <img th:src="${event.bannerUrl != null ? event.bannerUrl : 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=800'}"
+                         class="card-img-top" alt="Event banner">
+                    <div class="card-body p-4 d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="badge" th:classappend="'badge-' + ${#strings.toLowerCase(#strings.replace(event.eventType.name(), '_', '-'))}" th:text="${event.eventType.displayName}">Workshop</span>
+                            <span class="badge" th:classappend="'badge-' + ${#strings.toLowerCase(event.status.name())}" th:text="${event.status.displayName}">Upcoming</span>
+                        </div>
+                        <h5 class="card-title fw-bold" th:text="${event.title}">Event Title</h5>
+                        <p class="card-text text-muted small flex-grow-1" th:text="${#strings.abbreviate(event.description, 120)}">Description</p>
+                        <div class="bg-light p-3 rounded-3 small mb-3">
+                            <div class="mb-1"><i class="bi bi-building me-2 text-secondary"></i><strong th:text="${event.department}">Dept</strong></div>
+                            <div class="mb-1"><i class="bi bi-calendar-event me-2 text-primary"></i><span th:text="${#temporals.format(event.eventDate, 'dd MMMM yyyy')}">Date</span> at <span th:text="${event.eventTime}">Time</span></div>
+                            <div><i class="bi bi-geo-alt me-2 text-danger"></i><span th:text="${event.venue}">Venue</span></div>
+                        </div>
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between small text-muted mb-1">
+                                <span>Registration: <strong th:text="${event.registeredCount} + ' / ' + ${event.maxCapacity}">0/50</strong></span>
+                                <span th:if="${event.full}" class="text-danger fw-bold">FULL</span>
+                                <span th:if="${!event.full}" class="text-success" th:text="${event.availableSeats} + ' seats left'">50 seats left</span>
+                            </div>
+                            <div class="capacity-progress">
+                                <div class="progress-bar" th:classappend="${event.full} ? 'bg-danger' : 'bg-primary'" th:style="'width:' + ${(event.registeredCount * 100) / event.maxCapacity} + '%;'"></div>
+                            </div>
+                        </div>
+                        <div class="d-grid gap-2">
+                            <a th:href="@{/events/{id}(id=${event.id})}" class="btn btn-outline-primary rounded-pill">View Details</a>
+                            <a th:if="${!event.full and !event.deadlinePassed}" th:href="@{/events/{id}/register(id=${event.id})}" class="btn btn-primary rounded-pill">Register Now <i class="bi bi-arrow-right ms-1"></i></a>
+                            <button th:if="${event.full}" class="btn btn-secondary rounded-pill" disabled>Capacity Full</button>
+                            <button th:if="${!event.full and event.deadlinePassed}" class="btn btn-secondary rounded-pill" disabled>Deadline Passed</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div th:if="${events == null or events.isEmpty()}" class="card border-0 shadow-sm p-5 text-center my-4">
+            <div class="text-muted fs-1 mb-3"><i class="bi bi-calendar-x"></i></div>
+            <h4>No campus events found matching your criteria</h4>
+            <p class="text-muted">Try clearing some filter criteria or keyword searches.</p>
+            <div><a th:href="@{/events}" class="btn btn-outline-primary rounded-pill px-4">Reset All Filters</a></div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

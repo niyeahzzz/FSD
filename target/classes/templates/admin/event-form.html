@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::content})}">
+<head>
+    <title th:text="${isEdit} ? 'Edit Event | Admin Portal' : 'Create New Event | Admin Portal'">Event Form</title>
+</head>
+<body>
+<div th:fragment="content">
+    <div class="container my-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-9">
+                <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+                    <div class="card-header bg-dark text-white p-4">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h3 class="fw-bold mb-1" th:text="${isEdit} ? 'Edit Campus Event' : 'Create New Campus Event'">Create Event</h3>
+                                <small class="text-secondary">Fill in the event details and configure registration capacity limits</small>
+                            </div>
+                            <a th:href="@{/admin/events}" class="btn btn-outline-light btn-sm rounded-pill">
+                                <i class="bi bi-arrow-left me-1"></i>Cancel & Return
+                            </a>
+                        </div>
+                    </div>
+                    <div class="card-body p-4 p-md-5">
+                        <form th:action="${isEdit} ? @{/admin/events/{id}/edit(id=${eventId})} : @{/admin/events/new}"
+                              th:object="${eventForm}" method="post">
+                            <input type="hidden" th:field="*{id}">
+
+                            <!-- Title -->
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Event Title *</label>
+                                <input type="text" th:field="*{title}" class="form-control"
+                                       th:classappend="${#fields.hasErrors('title')} ? 'is-invalid'"
+                                       placeholder="e.g. Hands-on Machine Learning with PyTorch">
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></div>
+                            </div>
+
+                            <!-- Description -->
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Detailed Description *</label>
+                                <textarea th:field="*{description}" class="form-control" rows="4"
+                                          th:classappend="${#fields.hasErrors('description')} ? 'is-invalid'"
+                                          placeholder="Provide curriculum, prerequisites, schedule, and takeaways..."></textarea>
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></div>
+                            </div>
+
+                            <!-- Category & Department -->
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Category / Type *</label>
+                                    <select th:field="*{eventType}" class="form-select"
+                                            th:classappend="${#fields.hasErrors('eventType')} ? 'is-invalid'">
+                                        <option value="">Select Event Type</option>
+                                        <option th:each="t : ${eventTypes}" th:value="${t}" th:text="${t.displayName}">Workshop</option>
+                                    </select>
+                                    <div class="invalid-feedback" th:if="${#fields.hasErrors('eventType')}" th:errors="*{eventType}"></div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Hosting Department *</label>
+                                    <select th:field="*{department}" class="form-select"
+                                            th:classappend="${#fields.hasErrors('department')} ? 'is-invalid'">
+                                        <option value="">Select Department</option>
+                                        <option value="Computer Science & Engineering">Computer Science & Engineering</option>
+                                        <option value="Information Technology">Information Technology</option>
+                                        <option value="Electronics & Communication">Electronics & Communication</option>
+                                        <option value="Cyber Security Department">Cyber Security Department</option>
+                                        <option value="Mechanical Engineering">Mechanical Engineering</option>
+                                        <option value="Electrical Engineering">Electrical Engineering</option>
+                                        <option value="Business Administration">Business Administration</option>
+                                        <option value="Student Affairs & Cultural Board">Student Affairs & Cultural Board</option>
+                                    </select>
+                                    <div class="invalid-feedback" th:if="${#fields.hasErrors('department')}" th:errors="*{department}"></div>
+                                </div>
+                            </div>
+
+                            <!-- Venue, Date, Time -->
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Venue / Location *</label>
+                                    <input type="text" th:field="*{venue}" class="form-control"
+                                           th:classappend="${#fields.hasErrors('venue')} ? 'is-invalid'"
+                                           placeholder="e.g. Turing Auditorium, Block A">
+                                    <div class="invalid-feedback" th:if="${#fields.hasErrors('venue')}" th:errors="*{venue}"></div>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label fw-semibold">Event Date *</label>
+                                    <input type="date" th:field="*{eventDate}" class="form-control"
+                                           th:classappend="${#fields.hasErrors('eventDate')} ? 'is-invalid'">
+                                    <div class="invalid-feedback" th:if="${#fields.hasErrors('eventDate')}" th:errors="*{eventDate}"></div>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label fw-semibold">Event Time *</label>
+                                    <input type="time" th:field="*{eventTime}" class="form-control"
+                                           th:classappend="${#fields.hasErrors('eventTime')} ? 'is-invalid'">
+                                    <div class="invalid-feedback" th:if="${#fields.hasErrors('eventTime')}" th:errors="*{eventTime}"></div>
+                                </div>
+                            </div>
+
+                            <!-- Capacity & Deadline -->
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-4">
+                                    <label class="form-label fw-semibold">Max Capacity (Seats) *</label>
+                                    <input type="number" th:field="*{maxCapacity}" class="form-control"
+                                           th:classappend="${#fields.hasErrors('maxCapacity')} ? 'is-invalid'"
+                                           placeholder="60">
+                                    <div class="invalid-feedback" th:if="${#fields.hasErrors('maxCapacity')}" th:errors="*{maxCapacity}"></div>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label fw-semibold">Registration Deadline *</label>
+                                    <input type="date" th:field="*{registrationDeadline}" class="form-control"
+                                           th:classappend="${#fields.hasErrors('registrationDeadline')} ? 'is-invalid'">
+                                    <div class="invalid-feedback" th:if="${#fields.hasErrors('registrationDeadline')}" th:errors="*{registrationDeadline}"></div>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label fw-semibold">Status *</label>
+                                    <select th:field="*{status}" class="form-select">
+                                        <option value="UPCOMING">Upcoming</option>
+                                        <option value="ONGOING">Ongoing</option>
+                                        <option value="COMPLETED">Completed</option>
+                                        <option value="CANCELLED">Cancelled</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Speaker & Organizer -->
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Keynote Speaker</label>
+                                    <input type="text" th:field="*{speaker}" class="form-control" placeholder="Dr. Jane Doe">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Organizing Club / Society</label>
+                                    <input type="text" th:field="*{organizer}" class="form-control" placeholder="ACM Student Chapter">
+                                </div>
+                            </div>
+
+                            <!-- Banner URL -->
+                            <div class="mb-4">
+                                <label class="form-label fw-semibold">Banner Image URL</label>
+                                <input type="url" th:field="*{bannerUrl}" class="form-control" placeholder="https://example.com/banner.jpg">
+                            </div>
+
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-primary btn-lg rounded-pill shadow-sm">
+                                    <i class="bi bi-cloud-arrow-up-fill me-2"></i>Save Event Details
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

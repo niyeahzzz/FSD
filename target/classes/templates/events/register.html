@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::content})}">
+<head>
+    <title>Event Registration | Smart Campus Event Hub</title>
+</head>
+<body>
+<div th:fragment="content">
+    <div class="container my-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-7">
+                <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+                    <div class="card-header bg-primary text-white p-4">
+                        <span class="badge bg-light text-primary mb-2" th:text="${event.eventType.displayName}">Workshop</span>
+                        <h3 class="fw-bold mb-1">Student Event Registration</h3>
+                        <p class="mb-0 text-white-50" th:text="${event.title}">Event Title</p>
+                    </div>
+                    <div class="card-body p-4 p-md-5">
+                        <form th:action="@{/events/{id}/register(id=${event.id})}" th:object="${registrationForm}" method="post">
+                            <input type="hidden" th:field="*{eventId}">
+
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Student Full Name *</label>
+                                <input type="text" th:field="*{studentName}" class="form-control"
+                                       th:classappend="${#fields.hasErrors('studentName')} ? 'is-invalid'"
+                                       placeholder="e.g. Rahul Sharma">
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('studentName')}" th:errors="*{studentName}"></div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">University Email Address *</label>
+                                <input type="email" th:field="*{studentEmail}" class="form-control"
+                                       th:classappend="${#fields.hasErrors('studentEmail')} ? 'is-invalid'"
+                                       placeholder="student@campus.edu">
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('studentEmail')}" th:errors="*{studentEmail}"></div>
+                                <div class="form-text">Your digital pass and ticket code will be tied to this email.</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Student ID / Roll Number *</label>
+                                <input type="text" th:field="*{studentRollNumber}" class="form-control"
+                                       th:classappend="${#fields.hasErrors('studentRollNumber')} ? 'is-invalid'"
+                                       placeholder="e.g. CS2023045">
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('studentRollNumber')}" th:errors="*{studentRollNumber}"></div>
+                            </div>
+
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-7">
+                                    <label class="form-label fw-semibold">Department *</label>
+                                    <select th:field="*{studentDepartment}" class="form-select"
+                                            th:classappend="${#fields.hasErrors('studentDepartment')} ? 'is-invalid'">
+                                        <option value="">Select Department</option>
+                                        <option value="Computer Science & Engineering">Computer Science & Engineering</option>
+                                        <option value="Information Technology">Information Technology</option>
+                                        <option value="Electronics & Communication">Electronics & Communication</option>
+                                        <option value="Mechanical Engineering">Mechanical Engineering</option>
+                                        <option value="Electrical Engineering">Electrical Engineering</option>
+                                        <option value="Business Administration">Business Administration</option>
+                                    </select>
+                                    <div class="invalid-feedback" th:if="${#fields.hasErrors('studentDepartment')}" th:errors="*{studentDepartment}"></div>
+                                </div>
+                                <div class="col-md-5">
+                                    <label class="form-label fw-semibold">Year of Study *</label>
+                                    <select th:field="*{studentYear}" class="form-select"
+                                            th:classappend="${#fields.hasErrors('studentYear')} ? 'is-invalid'">
+                                        <option value="">Select Year</option>
+                                        <option value="1st Year">1st Year</option>
+                                        <option value="2nd Year">2nd Year</option>
+                                        <option value="3rd Year">3rd Year</option>
+                                        <option value="4th Year">4th Year</option>
+                                        <option value="Postgraduate">Postgraduate</option>
+                                    </select>
+                                    <div class="invalid-feedback" th:if="${#fields.hasErrors('studentYear')}" th:errors="*{studentYear}"></div>
+                                </div>
+                            </div>
+
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-primary btn-lg rounded-pill shadow-sm">
+                                    <i class="bi bi-check2-circle me-2"></i>Confirm & Generate Ticket Pass
+                                </button>
+                                <a th:href="@{/events/{id}(id=${event.id})}" class="btn btn-outline-secondary rounded-pill">Cancel</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

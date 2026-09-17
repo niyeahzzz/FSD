@@ -1,0 +1,153 @@
+:root {
+    --primary-color: #0d6efd;
+    --primary-dark: #0a58ca;
+    --secondary-color: #198754;
+    --dark-bg: #0f172a;
+    --light-bg: #f8fafc;
+    --card-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+    --border-radius: 12px;
+}
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: #f1f5f9;
+    color: #1e293b;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.navbar-brand {
+    font-weight: 700;
+    letter-spacing: -0.5px;
+}
+
+.hero-section {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 50%, #1e40af 100%);
+    color: white;
+    padding: 80px 0 60px;
+    border-bottom: 4px solid #3b82f6;
+}
+
+.stat-card {
+    background: white;
+    border-radius: var(--border-radius);
+    padding: 24px;
+    box-shadow: var(--card-shadow);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    border: 1px solid #e2e8f0;
+}
+
+.stat-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+}
+
+.event-card {
+    border: none;
+    border-radius: var(--border-radius);
+    overflow: hidden;
+    background: white;
+    box-shadow: var(--card-shadow);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.event-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.12);
+}
+
+.event-card .card-img-top {
+    height: 200px;
+    object-fit: cover;
+}
+
+.badge-workshop { background-color: #0284c7; color: white; }
+.badge-seminar { background-color: #7c3aed; color: white; }
+.badge-hackathon { background-color: #ea580c; color: white; }
+.badge-cultural { background-color: #db2777; color: white; }
+.badge-guest-lecture { background-color: #059669; color: white; }
+.badge-sports { background-color: #16a34a; color: white; }
+
+.badge-upcoming { background-color: #10b981; color: white; }
+.badge-ongoing { background-color: #f59e0b; color: white; }
+.badge-completed { background-color: #64748b; color: white; }
+.badge-cancelled { background-color: #ef4444; color: white; }
+
+.capacity-progress {
+    height: 8px;
+    border-radius: 4px;
+    background-color: #e2e8f0;
+    overflow: hidden;
+}
+
+.ticket-container {
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+    border: 2px dashed #cbd5e1;
+    position: relative;
+    padding: 35px;
+}
+
+.ticket-header {
+    border-bottom: 2px solid #f1f5f9;
+    padding-bottom: 20px;
+    margin-bottom: 25px;
+}
+
+.ticket-qr {
+    background-color: #f8fafc;
+    border: 2px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 20px;
+    display: inline-block;
+}
+
+.star-rating {
+    font-size: 1.8rem;
+    color: #cbd5e1;
+    cursor: pointer;
+}
+
+.star-rating .star.selected,
+.star-rating .star:hover,
+.star-rating .star:hover ~ .star {
+    color: #f59e0b;
+}
+
+.glass-nav {
+    backdrop-filter: blur(12px);
+    background-color: rgba(15, 23, 42, 0.95);
+}
+
+footer {
+    margin-top: auto;
+    background-color: #0f172a;
+    color: #94a3b8;
+    padding: 30px 0;
+    border-top: 1px solid #1e293b;
+}
+
+@media print {
+    body * {
+        visibility: hidden;
+    }
+    .ticket-container, .ticket-container * {
+        visibility: visible;
+    }
+    .ticket-container {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        box-shadow: none;
+        border: 2px solid black;
+    }
+    .no-print {
+        display: none !important;
+    }
+}

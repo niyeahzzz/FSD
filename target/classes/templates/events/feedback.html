@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::content})}">
+<head>
+    <title>Event Feedback | Smart Campus Event Hub</title>
+</head>
+<body>
+<div th:fragment="content">
+    <div class="container my-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+                    <div class="card-header bg-dark text-white p-4">
+                        <span class="badge bg-warning text-dark mb-2"><i class="bi bi-star-fill me-1"></i>Feedback Survey</span>
+                        <h3 class="fw-bold mb-1">Share Your Feedback</h3>
+                        <p class="mb-0 text-secondary" th:text="${event.title}">Event Title</p>
+                    </div>
+                    <div class="card-body p-4 p-md-5">
+                        <form th:action="@{/events/{id}/feedback(id=${event.id})}" th:object="${feedbackForm}" method="post">
+                            <input type="hidden" th:field="*{eventId}">
+
+                            <div class="mb-4 text-center">
+                                <label class="form-label fw-bold fs-5 d-block mb-2">Overall Experience Rating *</label>
+                                <div class="d-inline-flex gap-2 fs-2 cursor-pointer star-rating">
+                                    <i class="bi bi-star-fill rating-star text-warning" data-value="1"></i>
+                                    <i class="bi bi-star-fill rating-star text-warning" data-value="2"></i>
+                                    <i class="bi bi-star-fill rating-star text-warning" data-value="3"></i>
+                                    <i class="bi bi-star-fill rating-star text-warning" data-value="4"></i>
+                                    <i class="bi bi-star-fill rating-star text-warning" data-value="5"></i>
+                                </div>
+                                <input type="hidden" id="ratingValue" th:field="*{rating}" value="5">
+                                <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('rating')}" th:errors="*{rating}"></div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Your Name *</label>
+                                <input type="text" th:field="*{studentName}" class="form-control"
+                                       th:classappend="${#fields.hasErrors('studentName')} ? 'is-invalid'"
+                                       placeholder="Rahul Sharma">
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('studentName')}" th:errors="*{studentName}"></div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Email Address *</label>
+                                <input type="email" th:field="*{studentEmail}" class="form-control"
+                                       th:classappend="${#fields.hasErrors('studentEmail')} ? 'is-invalid'"
+                                       placeholder="student@campus.edu">
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('studentEmail')}" th:errors="*{studentEmail}"></div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label fw-semibold">Review & Suggestions</label>
+                                <textarea th:field="*{comments}" class="form-control" rows="4"
+                                          placeholder="What did you like? Any recommendations for future workshops?"></textarea>
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('comments')}" th:errors="*{comments}"></div>
+                            </div>
+
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-warning btn-lg rounded-pill fw-bold shadow-sm">
+                                    <i class="bi bi-send-fill me-2"></i>Submit Feedback
+                                </button>
+                                <a th:href="@{/events/{id}(id=${event.id})}" class="btn btn-outline-secondary rounded-pill">Back to Event</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

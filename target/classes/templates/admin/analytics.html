@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::content})}">
+<head>
+    <title>Registration Statistics & Analytics | Admin Portal</title>
+</head>
+<body>
+<div th:fragment="content">
+    <div class="container my-5">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <a th:href="@{/admin/dashboard}" class="btn btn-sm btn-outline-secondary rounded-pill mb-2">
+                    <i class="bi bi-arrow-left me-1"></i>Back to Dashboard
+                </a>
+                <h2 class="fw-bold mb-1"><i class="bi bi-bar-chart-line text-primary me-2"></i>Campus Event Analytics & Statistics</h2>
+                <p class="text-muted mb-0">Aggregate reports, department trends, and attendance engagement</p>
+            </div>
+            <a th:href="@{/api/v1/admin/stats/summary}" target="_blank" class="btn btn-outline-primary rounded-pill px-3">
+                <i class="bi bi-code-slash me-1"></i>View JSON API
+            </a>
+        </div>
+
+        <!-- Metric KPI Cards -->
+        <div class="row g-4 mb-5">
+            <div class="col-md-3">
+                <div class="stat-card border-top border-4 border-primary text-center">
+                    <small class="text-muted text-uppercase fw-semibold">Total Campus Events</small>
+                    <h2 class="fw-bold text-primary mb-0 mt-2" th:text="${stats.totalEvents}">0</h2>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card border-top border-4 border-success text-center">
+                    <small class="text-muted text-uppercase fw-semibold">Active Upcoming Events</small>
+                    <h2 class="fw-bold text-success mb-0 mt-2" th:text="${stats.upcomingEvents}">0</h2>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card border-top border-4 border-warning text-center">
+                    <small class="text-muted text-uppercase fw-semibold">Total Registrations</small>
+                    <h2 class="fw-bold text-warning mb-0 mt-2" th:text="${stats.totalRegistrations}">0</h2>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card border-top border-4 border-info text-center">
+                    <small class="text-muted text-uppercase fw-semibold">Campus Average Rating</small>
+                    <h2 class="fw-bold text-info mb-0 mt-2" th:text="${stats.averageRating} + ' / 5.0'">0.0 / 5</h2>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="row g-4 mb-5">
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+                    <h5 class="fw-bold mb-3"><i class="bi bi-pie-chart text-primary me-2"></i>Event Distribution by Category</h5>
+                    <canvas id="categoryChart" style="max-height: 280px;"></canvas>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+                    <h5 class="fw-bold mb-3"><i class="bi bi-bar-chart text-success me-2"></i>Registrations by Student Department</h5>
+                    <canvas id="departmentChart" style="max-height: 280px;"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Aggregate Breakdown Tables -->
+        <div class="row g-4">
+            <!-- Top Attended Events Table -->
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm rounded-4 overflow-hidden h-100">
+                    <div class="card-header bg-white p-4 border-0">
+                        <h5 class="fw-bold mb-0"><i class="bi bi-trophy text-warning me-2"></i>Top Attended Events</h5>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="ps-4">Event Title</th>
+                                    <th class="text-end pe-4">Registrations</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="entry : ${stats.topAttendedEvents}">
+                                    <td class="ps-4 fw-semibold" th:text="${entry.key}">Event Title</td>
+                                    <td class="text-end pe-4">
+                                        <span class="badge bg-primary rounded-pill px-3 py-2" th:text="${entry.value}">0</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Department Events Count -->
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm rounded-4 overflow-hidden h-100">
+                    <div class="card-header bg-white p-4 border-0">
+                        <h5 class="fw-bold mb-0"><i class="bi bi-building text-info me-2"></i>Events Hosted by Department</h5>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="ps-4">Department</th>
+                                    <th class="text-end pe-4">Events Hosted</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="entry : ${stats.eventsByDepartment}">
+                                    <td class="ps-4 fw-semibold" th:text="${entry.key}">Department</td>
+                                    <td class="text-end pe-4">
+                                        <span class="badge bg-info text-dark rounded-pill px-3 py-2" th:text="${entry.value}">0</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chart.js Scripts -->
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        document.addEventListener('DOMContentLoaded', () => {
+            const categoryData = /*[[${stats.eventsByType}]]*/ {};
+            const deptData = /*[[${stats.registrationsByDepartment}]]*/ {};
+
+            if (document.getElementById('categoryChart')) {
+                new Chart(document.getElementById('categoryChart'), {
+                    type: 'pie',
+                    data: {
+                        labels: Object.keys(categoryData),
+                        datasets: [{
+                            data: Object.values(categoryData),
+                            backgroundColor: ['#0284c7', '#7c3aed', '#ea580c', '#db2777', '#059669', '#16a34a']
+                        }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false }
+                });
+            }
+
+            if (document.getElementById('departmentChart')) {
+                new Chart(document.getElementById('departmentChart'), {
+                    type: 'bar',
+                    data: {
+                        labels: Object.keys(deptData),
+                        datasets: [{
+                            label: 'Total Registered Students',
+                            data: Object.values(deptData),
+                            backgroundColor: '#10b981',
+                            borderRadius: 6
+                        }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false }
+                });
+            }
+        });
+        /*]]>*/
+    </script>
+</div>
+</body>
+</html>

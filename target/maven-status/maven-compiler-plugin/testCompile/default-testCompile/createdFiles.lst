@@ -1,0 +1,4 @@
+com\campus\events\service\EventServiceTest.class
+com\campus\events\service\RegistrationServiceTest.class
+com\campus\events\SmartCampusEventsApplicationTests.class
+com\campus\events\rest\EventRestControllerTest.class

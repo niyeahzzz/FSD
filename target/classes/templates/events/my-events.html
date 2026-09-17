@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::content})}">
+<head>
+    <title>My Registered Events | Smart Campus Event Hub</title>
+</head>
+<body>
+<div th:fragment="content">
+    <div class="container my-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="text-center mb-5">
+                    <h2 class="fw-bold">My Event Passes & Registrations</h2>
+                    <p class="text-muted">Enter your campus email or roll number to view and download your event passes</p>
+                    <form th:action="@{/registrations/my-events}" method="get" class="row justify-content-center g-2 mt-3">
+                        <div class="col-md-6">
+                            <div class="input-group input-group-lg shadow-sm">
+                                <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+                                <input type="text" name="query" th:value="${query}" class="form-control"
+                                       placeholder="e.g. rahul.sharma@campus.edu or CS2023001" required>
+                                <button type="submit" class="btn btn-primary px-4">Find Passes</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <div th:if="${registrations != null and !registrations.isEmpty()}">
+                    <h5 class="fw-bold mb-3">Found Passes (<span th:text="${#lists.size(registrations)}"></span>)</h5>
+                    <div class="vstack gap-3">
+                        <div class="card border-0 shadow-sm rounded-4 p-4" th:each="reg : ${registrations}">
+                            <div class="row align-items-center gy-3">
+                                <div class="col-md-7">
+                                    <div class="d-flex align-items-center gap-2 mb-1">
+                                        <span class="badge badge-workshop" th:text="${reg.event.eventType.displayName}">Workshop</span>
+                                        <span class="badge bg-success" th:text="${reg.attendanceStatus.displayName}">Registered</span>
+                                    </div>
+                                    <h4 class="fw-bold mb-2 text-primary" th:text="${reg.event.title}">Event Title</h4>
+                                    <div class="small text-secondary">
+                                        <span><i class="bi bi-calendar3 me-1"></i><span th:text="${#temporals.format(reg.event.eventDate, 'dd MMM yyyy')}">Date</span></span> &bull;
+                                        <span><i class="bi bi-geo-alt me-1"></i><span th:text="${reg.event.venue}">Venue</span></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-5 text-md-end">
+                                    <div class="font-monospace fw-bold text-dark fs-5 mb-2" th:text="${reg.ticketCode}">SCE-A1B2C3D4</div>
+                                    <div class="d-flex justify-content-md-end gap-2">
+                                        <a th:href="@{/registrations/ticket/{code}(code=${reg.ticketCode})}" class="btn btn-sm btn-primary rounded-pill px-3">
+                                            <i class="bi bi-qr-code me-1"></i>View Pass
+                                        </a>
+                                        <a th:href="@{/events/{id}/feedback(id=${reg.event.id})}" class="btn btn-sm btn-outline-warning rounded-pill px-3">
+                                            <i class="bi bi-star me-1"></i>Feedback
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div th:if="${registrations != null and registrations.isEmpty()}" class="card border-0 shadow-sm p-5 text-center my-4">
+                    <i class="bi bi-ticket-perforated fs-1 text-muted mb-3"></i>
+                    <h4>No event passes found</h4>
+                    <p class="text-muted">No active registrations found for the query "<span th:text="${query}"></span>".</p>
+                    <div><a th:href="@{/events}" class="btn btn-primary rounded-pill px-4">Browse Campus Events</a></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
